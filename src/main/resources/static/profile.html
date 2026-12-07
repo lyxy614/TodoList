@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TodoList · 我的资料</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main class="container">
+  <div class="topbar">
+    <h1>我的资料</h1>
+    <div class="actions">
+      <button type="button" id="backBtn">返回待办</button>
+      <button type="button" id="logoutBtn">退出</button>
+    </div>
+  </div>
+
+  <p id="message" class="message" hidden></p>
+
+  <form id="profileForm" class="card">
+    <h2>基本信息</h2>
+    <div class="form">
+      <label>账号（不可修改）
+        <input id="name" disabled>
+      </label>
+      <label>注册时间
+        <input id="registerTime" disabled>
+      </label>
+      <label>邮箱
+        <input name="email" type="email" maxlength="50" placeholder="you@example.com">
+      </label>
+      <button type="submit" class="primary">保存资料</button>
+    </div>
+  </form>
+
+  <form id="passwordForm" class="card">
+    <h2>修改密码</h2>
+    <div class="form">
+      <label>当前密码
+        <input name="oldPassword" type="password" autocomplete="current-password" required>
+      </label>
+      <label>新密码（至少 6 位）
+        <input name="newPassword" type="password" autocomplete="new-password" minlength="6" maxlength="72" required>
+      </label>
+      <label>确认新密码
+        <input name="confirm" type="password" autocomplete="new-password" minlength="6" maxlength="72" required>
+      </label>
+      <button type="submit" class="primary">修改密码</button>
+    </div>
+  </form>
+</main>
+
+<script src="js/api.js"></script>
+<script src="js/profile.js"></script>
+</body>
+</html>

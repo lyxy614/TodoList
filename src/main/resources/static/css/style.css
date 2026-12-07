@@ -1,0 +1,187 @@
+:root {
+  --bg: #f5f6f8;
+  --card: #ffffff;
+  --border: #e5e7eb;
+  --text: #1f2328;
+  --muted: #6b7280;
+  --primary: #2563eb;
+}
+
+* { box-sizing: border-box; }
+
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  font-family: -apple-system, "Segoe UI", "Microsoft YaHei", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+}
+
+body.auth-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.auth-page .card { width: min(420px, 100%); }
+
+.container {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 24px 16px 64px;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+h1 { font-size: 22px; margin: 0 0 16px; }
+h2 { font-size: 17px; margin: 0 0 12px; }
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.topbar h1 { margin: 0; }
+.topbar .actions { display: flex; gap: 8px; align-items: center; }
+.topbar .welcome { color: var(--muted); font-size: 14px; }
+
+.form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+  font-size: 14px;
+  color: #374151;
+}
+
+input, textarea, select, button { font: inherit; }
+
+input, textarea {
+  padding: 10px 12px;
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--text);
+  width: 100%;
+}
+
+textarea { min-height: 72px; resize: vertical; }
+
+input:focus, textarea:focus {
+  outline: 2px solid #bfdbfe;
+  border-color: var(--primary);
+}
+
+button {
+  padding: 10px 14px;
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--text);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+button:hover { background: #f3f4f6; }
+button:disabled { opacity: .6; cursor: not-allowed; }
+
+button.primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+button.primary:hover { background: #1d4ed8; }
+
+.tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+
+.tab { flex: 1; }
+.tab.active { background: #eef2ff; border-color: #c7d2fe; color: #1d4ed8; }
+
+.message {
+  padding: 10px 12px;
+  border-radius: 8px;
+  margin: 0 0 12px;
+  font-size: 14px;
+}
+
+.message.error { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+.message.success { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+
+.row { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+.row > label { flex: 1; min-width: 160px; }
+.row > button { margin-bottom: 12px; }
+
+.todo-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.todo {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+}
+
+.todo-main { flex: 1; min-width: 0; }
+.todo h3 { margin: 0 0 4px; font-size: 16px; word-break: break-word; }
+.todo p { margin: 0 0 6px; color: #4b5563; white-space: pre-wrap; word-break: break-word; }
+.todo small { color: var(--muted); }
+.todo.done h3 { text-decoration: line-through; color: #9ca3af; }
+.todo.done p { color: #9ca3af; text-decoration: line-through; }
+
+.toggle {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  line-height: 1;
+}
+
+.todo.done .toggle {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+  color: #047857;
+}
+
+.actions { display: flex; gap: 8px; flex: 0 0 auto; }
+
+.empty { text-align: center; color: var(--muted); padding: 24px 0; }
+
+dialog {
+  border: none;
+  border-radius: 12px;
+  padding: 0;
+  width: min(480px, 92vw);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, .18);
+}
+
+dialog::backdrop { background: rgba(15, 23, 42, .35); }
+dialog .form { padding: 20px; }
+dialog .form .row { justify-content: flex-end; }
+dialog .form .row > button { margin-bottom: 0; }
+
+.hint { color: var(--muted); font-size: 13px; margin: 0 0 12px; }

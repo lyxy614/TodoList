@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TodoList · 登录</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="auth-page">
+<main class="card">
+  <h1>TodoList</h1>
+
+  <div class="tabs">
+    <button type="button" class="tab active" data-tab="login">登录</button>
+    <button type="button" class="tab" data-tab="register">注册</button>
+  </div>
+
+  <p id="message" class="message" hidden></p>
+
+  <form id="loginForm" class="form" autocomplete="on">
+    <label>账号
+      <input name="name" autocomplete="username" maxlength="30" required>
+    </label>
+    <label>密码
+      <input name="password" type="password" autocomplete="current-password" maxlength="72" required>
+    </label>
+    <button type="submit" class="primary">登录</button>
+  </form>
+
+  <form id="registerForm" class="form" hidden>
+    <label>账号（3-30 位，登录时用）
+      <input name="name" autocomplete="username" minlength="3" maxlength="30" required>
+    </label>
+    <label>邮箱（可选）
+      <input name="email" type="email" maxlength="50">
+    </label>
+    <label>密码（至少 6 位）
+      <input name="password" type="password" autocomplete="new-password" minlength="6" maxlength="72" required>
+    </label>
+    <label>确认密码
+      <input name="confirm" type="password" autocomplete="new-password" minlength="6" maxlength="72" required>
+    </label>
+    <button type="submit" class="primary">注册</button>
+  </form>
+</main>
+
+<script src="js/api.js"></script>
+<script src="js/index.js"></script>
+</body>
+</html>
