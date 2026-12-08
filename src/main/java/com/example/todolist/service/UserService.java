@@ -11,4 +11,10 @@ public interface UserService extends IService<User> {
     UserResponse register(RegisterRequest registerRequest);
 
     UserResponse login(LoginRequest loginRequest);
+
+    UserResponse getResponseById(Long id);
+
+    UserResponse changeEmailById(Long id, String email);
+
+    void changePasswordById(Long id, String oldPassword, String newPassword);
 }

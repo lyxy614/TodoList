@@ -1,7 +1,6 @@
 package com.example.todolist.config;
 
 import com.example.todolist.auth.AuthInterceptor;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;

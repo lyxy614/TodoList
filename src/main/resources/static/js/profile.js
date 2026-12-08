@@ -20,7 +20,7 @@
   }
 
   function load() {
-    api.request('/api/users/me').then(function (me) {
+    api.request('/api/user/me').then(function (me) {
       nameEl.value = me.name || '';
       registerTimeEl.value = me.registerTime
         ? String(me.registerTime).replace('T', ' ').slice(0, 16)
@@ -34,7 +34,7 @@
   profileForm.addEventListener('submit', function (e) {
     e.preventDefault();
     messageEl.hidden = true;
-    api.request('/api/users/me', {
+    api.request('/api/user/me', {
       method: 'PUT',
       body: { email: field(profileForm, 'email').value.trim() || null }
     }).then(function () {
@@ -56,12 +56,18 @@
       return;
     }
 
-    api.request('/api/users/me/password', {
+    api.request('/api/user/me/password', {
       method: 'PUT',
       body: { oldPassword: oldPassword, newPassword: newPassword }
     }).then(function () {
       passwordForm.reset();
-      showMessage('密码已修改', 'success');
+      api.auth.clear();
+      showMessage('密码已修改，请重新登录', 'success');
+      // 后端已经销毁 Session，这里主动跳回登录页；
+      // 否则要等下一次请求收到 401 才会跳。
+      setTimeout(function () {
+        window.location.href = 'index.html?passwordChanged=1';
+      }, 1000);
     }).catch(function (err) {
       showMessage(err.message);
     });

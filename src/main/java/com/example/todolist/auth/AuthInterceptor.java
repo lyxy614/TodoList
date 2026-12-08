@@ -15,6 +15,8 @@ import org.springframework.web.servlet.HandlerInterceptor;
 @RequiredArgsConstructor
 public class AuthInterceptor implements HandlerInterceptor {
 
+    public static final String CURRENT_USER_ID = "currentUserId";
+
     private final ObjectMapper mapper;
 
     @Override
@@ -26,7 +28,7 @@ public class AuthInterceptor implements HandlerInterceptor {
             response.getWriter().write(mapper.writeValueAsString(Result.fail(401, "请先登录")));
             return false;
         }
-        request.setAttribute("currentUserId", userId);
+        request.setAttribute(CURRENT_USER_ID, userId);
         return true;
     }
 

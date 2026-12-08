@@ -20,6 +20,11 @@
     messageEl.hidden = true;
   }
 
+  // 从改密码页面跳回来时给个提示
+  if (new URLSearchParams(window.location.search).get('passwordChanged') === '1') {
+    showMessage('密码已修改，请用新密码重新登录', 'success');
+  }
+
   tabs.forEach(function (tab) {
     tab.addEventListener('click', function () {
       tabs.forEach(function (t) { t.classList.toggle('active', t === tab); });
@@ -74,4 +79,14 @@
       showMessage(err.message);
     });
   });
+
+  // 已经登录过的话，打开登录页就直接进待办页；
+  // 未登录会返回 401，留在登录页即可（redirectOn401: false 防止死循环跳转）。
+  api.request('/api/user/me', { redirectOn401: false })
+    .then(function () {
+      window.location.href = 'todos.html';
+    })
+    .catch(function () {
+      /* 未登录，正常显示登录表单 */
+    });
 })();

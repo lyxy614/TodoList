@@ -48,7 +48,7 @@
   }
 
   function loadMe() {
-    api.request('/api/users/me').then(function (me) {
+    api.request('/api/user/me').then(function (me) {
       welcomeEl.textContent = me && me.name ? '你好，' + me.name : '';
     }).catch(function () {
       /* 401 会被 api.js 跳回登录页，这里不用处理 */

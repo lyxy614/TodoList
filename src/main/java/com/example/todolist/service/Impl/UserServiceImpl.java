@@ -15,6 +15,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.util.Objects;
+
 @Service
 @RequiredArgsConstructor
 public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements UserService {
@@ -53,5 +55,43 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
             throw new BusinessException(HttpStatus.UNAUTHORIZED, "用户名或密码错误");
         }
         return UserResponse.from(user);
+    }
+
+    @Override
+    public UserResponse getResponseById(Long id) {
+        User user = getById(id);
+        if (user == null) {
+            throw new BusinessException(HttpStatus.NOT_FOUND, "用户不存在");
+        }
+        return UserResponse.from(user);
+    }
+
+    @Override
+    public UserResponse changeEmailById(Long id, String email) {
+        boolean updated = lambdaUpdate()
+                .eq(User::getId, id)
+                .set(User::getEmail, email)
+                .update();
+        if (!updated) throw new BusinessException(HttpStatus.NOT_FOUND, "用户不存在");
+        return UserResponse.from(getById(id));
+    }
+
+    @Override
+    public void changePasswordById(Long id, String oldPassword, String newPassword) {
+        User user = getById(id);
+        if (user == null) {
+            throw new BusinessException(HttpStatus.NOT_FOUND, "用户不存在");
+        }
+        if (!passwordEncoder.matches(oldPassword, user.getPassword())) {
+            throw new BusinessException(HttpStatus.BAD_REQUEST, "原始密码错误");
+        }
+        if (Objects.equals(oldPassword, newPassword)) {
+            throw new BusinessException(HttpStatus.BAD_REQUEST, "新密码与原密码相同");
+        }
+        boolean updated = lambdaUpdate()
+                .eq(User::getId, id)
+                .set(User::getPassword, passwordEncoder.encode(newPassword))
+                .update();
+        if (!updated) throw new BusinessException(HttpStatus.INTERNAL_SERVER_ERROR, "服务器发生未知错误");
     }
 }
