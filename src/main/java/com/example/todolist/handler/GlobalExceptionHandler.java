@@ -3,16 +3,18 @@ package com.example.todolist.handler;
 import com.example.todolist.common.Result;
 import com.example.todolist.common.exception.BusinessException;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
-import org.yaml.snakeyaml.constructor.DuplicateKeyException;
 
 
 /**
@@ -26,7 +28,7 @@ public class GlobalExceptionHandler {
 
     /** 业务异常：状态码由抛出方指定 */
     @ExceptionHandler(BusinessException.class)
-    public ResponseEntity<Result> handleBusiness(BusinessException e) {
+    public ResponseEntity<Result> handleBusinessException(BusinessException e) {
         log.warn("业务异常 [{}] {}", e.getStatus().value(), e.getMessage());
         return ResponseEntity.status(e.getStatus())
                 .body(Result.fail(e.getStatus().value(), e.getMessage()));
@@ -53,7 +55,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<Result> handleValidation(MethodArgumentNotValidException e) {
+    public ResponseEntity<Result> handleValidationException(MethodArgumentNotValidException e) {
         String message = e.getBindingResult().getFieldErrors().stream()
                 .map(error -> error.getField() + " " + error.getDefaultMessage())
                 .findFirst()
@@ -62,11 +64,22 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
-    public ResponseEntity<Result> handleMethod(HttpRequestMethodNotSupportedException e) {
+    public ResponseEntity<Result> handleMethodNotSupportedException(HttpRequestMethodNotSupportedException e) {
         return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED)
                 .body(Result.fail(405, "请求方法不支持"));
     }
 
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<Result> handleMethodArgumentTypeMismatchException(MethodArgumentTypeMismatchException e) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(Result.fail(400, "请求路径参数类型不匹配"));
+    }
+
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public ResponseEntity<Result> handleMissingServletRequestParameterException(MissingServletRequestParameterException e) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(Result.fail(400, "必要的请求参数丢失"));
+    }
 
     /** 兜底所有异常 */
     @ExceptionHandler(Exception.class)

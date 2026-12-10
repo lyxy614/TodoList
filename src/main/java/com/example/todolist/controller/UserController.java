@@ -8,10 +8,10 @@ import com.example.todolist.dto.request.RegisterRequest;
 import com.example.todolist.dto.request.UpdateProfileRequest;
 import com.example.todolist.dto.response.UserResponse;
 import com.example.todolist.service.UserService;
-import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,11 +20,11 @@ import org.springframework.web.bind.annotation.*;
  * 所以这里的 /api/auth/register 实际地址是 /todolist/api/auth/register。
  */
 @RestController
+@RequiredArgsConstructor
 @RequestMapping("/api")
 public class UserController {
 
-    @Resource
-    private UserService userService;
+    private final UserService userService;
 
     /**
      * /auth/**
