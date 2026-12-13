@@ -16,7 +16,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 /**
- * 注意：application-dev.yaml 里配置了 server.servlet.context-path: /todolist，
+ * application-dev.yaml 里配置了 server.servlet.context-path: /todolist，
  * 所以这里的 /api/auth/register 实际地址是 /todolist/api/auth/register。
  */
 @RestController

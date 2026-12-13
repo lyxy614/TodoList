@@ -1,23 +1,22 @@
 package com.example.todolist;
 
-import com.example.todolist.entity.User;
-import com.example.todolist.mapper.UserMapper;
+import com.example.todolist.support.TestSupport;
+import com.example.todolist.support.TestSupportConfig;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpSession;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.nio.charset.StandardCharsets;
-import java.util.UUID;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -26,31 +25,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 @Transactional
+@Import(TestSupportConfig.class)
 class TodoApiTest {
     @Autowired
     MockMvc mockMvc;
     @Autowired
-    UserMapper userMapper;
-    @Autowired
     ObjectMapper objectMapper;
     @Autowired
-    PasswordEncoder passwordEncoder;
-
-    /** 模拟session */
-    private MockHttpSession getSession(Long userId) {
-        MockHttpSession session = new MockHttpSession();
-        session.setAttribute("userId", userId);
-        return session;
-    }
-
-    /** 创建新用户并返回自动生成的用户id */
-    private Long newUser(String name){
-        User user = new User();
-        user.setName(name);
-        user.setPassword(passwordEncoder.encode("password"));   //统一密码
-        userMapper.insert(user);
-        return user.getId();
-    }
+    TestSupport testSupport;
 
     /** 创建待办并得到todoId */
     private long createTodo(MockHttpSession session, String title) throws Exception {
@@ -76,13 +58,21 @@ class TodoApiTest {
                 .andExpect(status().isUnauthorized());
         mockMvc.perform(get("/api/todos/1")).andExpect(status().isUnauthorized());
         mockMvc.perform(delete("/api/todos/1")).andExpect(status().isUnauthorized());
+        mockMvc.perform(put("/api/todos/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"title\":\"x\"}"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(patch("/api/todos/1/status")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"status\":1}"))
+                .andExpect(status().isUnauthorized());
     }
 
     @Test
     @DisplayName("创建 → 列表 → 详情 → 更新 → 改状态 → 删除 → 再查404")
     void crud() throws Exception {
-        Long userId = newUser("u_" + UUID.randomUUID().toString().substring(0, 8));
-        MockHttpSession session = getSession(userId);
+        Long userId = testSupport.newUser(testSupport.uniqueName());
+        MockHttpSession session = testSupport.createSession(userId);
 
         long id = createTodo(session, "买牛奶");
 
@@ -122,10 +112,10 @@ class TodoApiTest {
     }
 
     @Test
-    @DisplayName("非法参数返回 400")
+    @DisplayName("非法参数返回400")
     void invalidParams() throws Exception {
-        Long userId = newUser("u_" + UUID.randomUUID().toString().substring(0, 8));
-        MockHttpSession session = getSession(userId);
+        Long userId = testSupport.newUser(testSupport.uniqueName());
+        MockHttpSession session = testSupport.createSession(userId);
 
         // 空标题
         mockMvc.perform(post("/api/todos").session(session)
@@ -158,12 +148,12 @@ class TodoApiTest {
     @Test
     @DisplayName("列表只返回自己的待办")
     void listOnlyMine() throws Exception {
-        Long a = newUser("u_" + UUID.randomUUID().toString().substring(0, 8));
-        Long b = newUser("u_" + UUID.randomUUID().toString().substring(0, 8));
+        Long a = testSupport.newUser(testSupport.uniqueName());
+        Long b = testSupport.newUser(testSupport.uniqueName());
 
-        createTodo(getSession(a), "A 的待办");
+        createTodo(testSupport.createSession(a), "A 的待办");
 
-        mockMvc.perform(get("/api/todos").session(getSession(b)))
+        mockMvc.perform(get("/api/todos").session(testSupport.createSession(b)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.length()").value(0));
     }
