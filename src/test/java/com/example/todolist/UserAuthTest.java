@@ -42,12 +42,14 @@ class UserAuthTest {
     @Test
     @DisplayName("注册成功返回201，data里没有password")
     void register_success() throws Exception {
-        String body = "{\"username\":\"" + testSupport.uniqueName() + "\",\"password\":\"123456\"}";
+        String name = testSupport.uniqueName();
+        String body = "{\"username\":\"" + name + "\",\"password\":\"123456\"}";
         mockMvc.perform(post("/api/auth/register")
                         .contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.code").value(201))
                 .andExpect(jsonPath("$.data.id").isNumber())
+                .andExpect(jsonPath("$.data.name").value(name))
                 .andExpect(jsonPath("$.data.password").doesNotExist());
     }
 
@@ -65,6 +67,7 @@ class UserAuthTest {
                         .contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value(409))
+                .andExpect(jsonPath("$.message").value("用户名已被占用"))
                 .andExpect(jsonPath("$.data").isEmpty());
     }
 

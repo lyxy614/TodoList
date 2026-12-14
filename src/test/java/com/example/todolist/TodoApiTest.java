@@ -76,37 +76,51 @@ class TodoApiTest {
 
         long id = createTodo(session, "买牛奶");
 
-        // 列表里有新创建的待办
+        //列表里有新创建的待办
         mockMvc.perform(get("/api/todos").session(session))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.length()").value(1))
                 .andExpect(jsonPath("$.data[0].id").value((int) id));
 
-        // 单条待办详情
+        //单条待办详情
         mockMvc.perform(get("/api/todos/" + id).session(session))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.title").value("买牛奶"));
 
-        // 更新
+        //更新
         mockMvc.perform(put("/api/todos/" + id).session(session)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"title\":\"买酸奶\",\"content\":\"两盒\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.title").value("买酸奶"));
 
-        // 改状态
+        //改状态
         mockMvc.perform(patch("/api/todos/" + id + "/status").session(session)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"status\":1}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.status").value(1));
 
-        // 删除
+        //删除
         mockMvc.perform(delete("/api/todos/" + id).session(session))
                 .andExpect(status().isOk());
 
-        // 删除后再查
+        //删除后再查、改、删
         mockMvc.perform(get("/api/todos/" + id).session(session))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value(404));
+
+        mockMvc.perform(put("/api/todos/" + id).session(session)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"title\":\"买酸奶\",\"content\":\"两盒\"}"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value(404));
+
+        mockMvc.perform(patch("/api/todos/" + id + "/status").session(session)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"status\":0}"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value(404));
+
+        mockMvc.perform(delete("/api/todos/" + id).session(session))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value(404));
     }
@@ -117,30 +131,30 @@ class TodoApiTest {
         Long userId = testSupport.newUser(testSupport.uniqueName());
         MockHttpSession session = testSupport.createSession(userId);
 
-        // 空标题
+        //空标题
         mockMvc.perform(post("/api/todos").session(session)
                         .contentType(MediaType.APPLICATION_JSON).content("{\"title\":\"\"}"))
                 .andExpect(status().isBadRequest());
 
-        // 标题过长
+        //标题过长
         String longTitle = "x".repeat(101);
         mockMvc.perform(post("/api/todos").session(session)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"title\":\"" + longTitle + "\"}"))
                 .andExpect(status().isBadRequest());
 
-        // 请求体内容格式错误
+        //请求体内容格式错误
         mockMvc.perform(post("/api/todos").session(session)
                         .contentType(MediaType.APPLICATION_JSON).content("{\"bad\":\"\"}"))
                 .andExpect(status().isBadRequest());
 
-        // 状态只能是 0/1
+        //状态只能是 0/1
         long id = createTodo(session, "合法标题");
         mockMvc.perform(patch("/api/todos/" + id + "/status").session(session)
                         .contentType(MediaType.APPLICATION_JSON).content("{\"status\":2}"))
                 .andExpect(status().isBadRequest());
 
-        // 路径参数不是数字
+        //路径参数不是数字
         mockMvc.perform(get("/api/todos/abc").session(session))
                 .andExpect(status().isBadRequest());
     }
@@ -151,7 +165,7 @@ class TodoApiTest {
         Long a = testSupport.newUser(testSupport.uniqueName());
         Long b = testSupport.newUser(testSupport.uniqueName());
 
-        createTodo(testSupport.createSession(a), "A 的待办");
+        createTodo(testSupport.createSession(a), "A的待办");
 
         mockMvc.perform(get("/api/todos").session(testSupport.createSession(b)))
                 .andExpect(status().isOk())
