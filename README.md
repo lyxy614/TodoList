@@ -17,6 +17,33 @@
 - 前端：原生 HTML/CSS/JS 简单页面，包含登录/注册、待办列表、个人资料。
 - 文档与用例：`docs/openapi.json`（OpenAPI 3.1）以及三个 Apifox CLI 场景文件。
 
+## 运行环境要求
+
+本项目为**本机运行**，不依赖 Docker。运行环境要求如下（括号内为本项目实测环境）：
+
+| 项目 | 要求 | 说明 |
+| --- | --- | --- |
+| 操作系统 | Windows 10/11（本项目在 Windows 11 验证） | Linux/macOS 使用相同版本组件即可，命令按平台调整 |
+| JDK | Java 17 及以上（本机 JDK 25；pom 编译目标 17） | 用 `java -version`、`javac -version` 检查 |
+| Maven | 3.9.x（本机 3.9.11） | 用 `mvn -v` 检查；首次构建需要联网下载依赖 |
+| MySQL | 8.0.x（本机 8.0.44），3306 端口 | 需要 MySQL 服务运行；客户端 `mysql` 需在 PATH 中 |
+| 数据库账号 | 具备 `todo_db`、`todo_test` 的建库、建表和 CRUD 权限 | 示例值 `DB_USERNAME=root`；密码通过环境变量提供，不写入仓库 |
+| 端口 | 8080（应用）、3306（MySQL） | 运行前确认端口未被占用 |
+| 浏览器 | 现代浏览器（Edge/Chrome 等） | 页面地址 `http://localhost:8080/todolist/` |
+| Apifox / Apifox CLI（可选） | 仅运行 `docs/` 下接口文档/场景用例时需要；CLI 需要 Node.js >= 16 | 不影响应用运行和 JUnit 测试 |
+
+环境检查（PowerShell）：
+
+```powershell
+java -version
+mvn -v
+mysql --version
+Get-Service *mysql*
+Test-NetConnection localhost -Port 3306
+```
+
+如果 `mysql` 不在 PATH 中，使用 MySQL 安装目录下 `bin\mysql.exe` 的完整路径，或把该目录加入 PATH。
+
 ## 技术栈
 
 | 组件 | 版本 / 说明 |
@@ -71,9 +98,21 @@ TodoList/
 
 ## 快速开始
 
+### 0. 启动 MySQL（已在运行可跳过）
+
+本项目不使用 Docker，MySQL 是本机服务。Windows 下服务名通常为 `MySQL80`（以 `Get-Service *mysql*` 的结果为准）：
+
+```powershell
+Get-Service *mysql*
+Start-Service MySQL80      # 管理员 PowerShell；也可以用 net start MySQL80
+Test-NetConnection localhost -Port 3306
+```
+
+Linux（systemd）可用 `sudo systemctl start mysql`；按实际服务名调整。
+
 ### 1. 初始化数据库
 
-需要先启动 MySQL 8.0。Windows 下建议在项目根目录、用 `cmd` 执行重定向脚本（PowerShell 不支持 `<` 重定向）：
+Windows 下建议在项目根目录、用 `cmd` 执行重定向脚本（PowerShell 不支持 `<` 重定向）：
 
 ```powershell
 # 开发库（应用运行使用）
@@ -117,9 +156,25 @@ mvn spring-boot:run
 打包运行：
 
 ```powershell
-mvn clean package
+# mvn clean package 会运行测试；若只想构建，可加 -DskipTests
+mvn clean package -DskipTests
 java -jar target\demo-0.0.1-SNAPSHOT.jar
 ```
+
+> `mvn clean package` 不带 `-DskipTests` 时会执行 JUnit 测试，需要先按“运行测试”一节准备好 `todo_test` 和数据库环境变量，否则构建会在测试阶段失败。
+
+### 4. 停止
+
+- 停止应用：在 `mvn spring-boot:run` 或 `java -jar` 的终端按 `Ctrl+C`；IDEA 中点击 Stop。停止后用 `Test-NetConnection localhost -Port 8080` 确认端口释放。
+- 停止 MySQL（Windows，需要管理员权限的 PowerShell 或 cmd）：
+
+```powershell
+Stop-Service MySQL80      # 或 net stop MySQL80
+# 需要再次使用数据库时：
+Start-Service MySQL80     # 或 net start MySQL80
+```
+
+正常停止应用和 MySQL **不会删除 `todo_db` 中的数据**；再次启动并登录后，已有用户和待办仍可使用。不要用 `DROP DATABASE` 来“停止”。
 
 ## 接口说明
 
