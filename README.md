@@ -10,7 +10,7 @@
 
 - 用户：注册、登录、退出；密码使用 BCrypt 哈希存储；登录状态保存在服务端 Session 中。
 - 个人资料：查看自己的信息、修改邮箱、修改密码（改密成功会销毁当前 Session）。
-- 待办：创建、列表、详情、修改、修改完成状态、删除；支持按 `isComplete` 筛选。
+- 待办：创建、列表、详情、修改、修改完成状态、删除；页面提供“全部 / 未完成 / 已完成”筛选，对应 API 的 `isComplete` 参数。
 - 数据隔离：所有待办查询/修改/删除都带当前登录用户的 `user_id` 条件；访问他人数据返回 404。
 - 统一响应：`{ "code": 数字, "message": "提示", "data": 数据 }`，`code` 等于 HTTP 状态码。
 - 参数校验：`@Valid` + `@NotBlank/@Email/@Size/@Min/@Max` 等；异常由全局异常处理器统一转换为 `Result`。
@@ -328,7 +328,7 @@ apifox run "docs\越权访问他人数据.apifox-cli.json" -r cli,html,json
 
 ## 已知问题与未完成内容
 
-- **Bonus 未做**：待办排序、分页、截止时间等 Bonus 功能未实现；列表已支持 `isComplete` 筛选。
+- **Bonus 未做**：待办排序、分页、截止时间等 Bonus 功能未实现；列表筛选已实现（页面按钮 + API 的 `isComplete` 参数）。
 - **Docker 未做**：本轮 Docker 为选学，未提供 Dockerfile/compose。
 - **OpenAPI 文档小缺口**：`GET/DELETE /api/todos/{id}` 的路径参数类型错误 400 未单独列出；`components` 中保留了两个由数据库导入的表模型 `User`/`Todo`（接口未引用它们），不影响接口调用。
 - **测试环境依赖 MySQL**：`mvn test` 需要本机 `todo_test` 库和环境变量，没有使用 H2 等内存数据库。

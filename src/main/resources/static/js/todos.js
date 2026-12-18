@@ -10,8 +10,10 @@
   var welcomeEl = document.getElementById('welcome');
   var profileBtn = document.getElementById('profileBtn');
   var logoutBtn = document.getElementById('logoutBtn');
+  var filterBar = document.getElementById('filterBar');
 
   var todos = [];
+  var currentFilter = 'all';   // all / incomplete / complete
 
   function field(form, name) {
     return form.querySelector('[name="' + name + '"]');
@@ -55,9 +57,15 @@
     });
   }
 
+  function listUrl() {
+    if (currentFilter === 'complete') return '/api/todos?isComplete=true';
+    if (currentFilter === 'incomplete') return '/api/todos?isComplete=false';
+    return '/api/todos';
+  }
+
   function loadTodos() {
     hideMessage();
-    api.request('/api/todos').then(function (data) {
+    api.request(listUrl()).then(function (data) {
       todos = data || [];
       render();
     }).catch(function (err) {
@@ -67,6 +75,7 @@
 
   function render() {
     listEl.innerHTML = '';
+    emptyEl.textContent = currentFilter === 'all' ? '暂无待办，先添加一条吧' : '当前筛选下暂无待办';
     emptyEl.hidden = todos.length > 0;
     todos.forEach(function (todo) {
       listEl.appendChild(renderItem(todo));
@@ -215,6 +224,16 @@
   });
 
   document.getElementById('cancelEdit').addEventListener('click', closeDialog);
+
+  filterBar.addEventListener('click', function (e) {
+    var btn = e.target.closest('button[data-filter]');
+    if (!btn) return;
+    currentFilter = btn.dataset.filter;
+    filterBar.querySelectorAll('button[data-filter]').forEach(function (b) {
+      b.classList.toggle('active', b === btn);
+    });
+    loadTodos();
+  });
 
   profileBtn.addEventListener('click', function () {
     window.location.href = 'profile.html';
